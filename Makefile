@@ -21,8 +21,7 @@ OBJECTS_NES  = \
 	$(patsubst $(PLT_DIR_NES)/%.c, $(OBJ_DIR_NES)/%.o, $(SOURCES_NES)) \
 	$(patsubst $(PLT_DIR_NES)/%.s, $(OBJ_DIR_NES)/%.o, $(ASSEMBLY_NES))
 
-.PHONY:	all run info clean
-
+.PHONY: all
 all: $(TARGET_NES)
 
 $(TARGET_NES): $(OBJECTS_NES) | $(BIN_DIR_NES)
@@ -43,11 +42,14 @@ $(BIN_DIR_NES):
 $(OBJ_DIR_NES):
 	mkdir -p $(OBJ_DIR_NES)
 
+.PHONY: run
 run: $(TARGET_NES)
 	$(NESEMU) $<
 
+.PHONY: info
 info: $(TARGET_NES)
 	fcinfo -s $<
 
+.PHONY: clean
 clean:
 	rm -rf $(BLD_DIR)
