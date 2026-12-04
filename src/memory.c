@@ -9,24 +9,23 @@
 	4:  for 6503, 6505, 6506, 6513, and 6515;
 	8:  for 6504, 6507, and 6514;
 	64: for 6501, 6502, and 6512. */
-const uint8_t addrSpace = 8;
+uint8_t addrSpace;
 
-// Simple memory map for testing
-MemoryRegion memoryMap[] = {
-	{0x0200, NULL, MM_READ|MM_WRITE|MM_DYNAMIC}, // 512 bytes of RAM for zeropage and stack
-	{0x0e00, NULL, MM_OPENBUS}, // Unused
-	{0x0800, (void*)guest_rom, MM_READ}, // Program ROM
-	{0x0800, (void*)guest_rom, MM_READ}, // Program ROM mirror
-};
+MemoryRegion *memoryMap;
+uint8_t memoryMapLen;
 
 // Data bus buffer for open bus emulation
 uint8_t dataBus;
 
 // Check if memory map is valid and malloc dynamic regions
-uint8_t initMemory(){
+uint8_t initMemory(MemoryRegion *map, uint8_t mapLen, uint8_t addrSpc){
 	uint32_t memTotal = 0;
 	void *tmp;
 	uint8_t i, failed = 0;
+
+	memoryMap = map;
+	memoryMapLen = mapLen;
+	addrSpace = addrSpc;
 
 	if(
 		addrSpace != 4  &&
@@ -34,7 +33,7 @@ uint8_t initMemory(){
 		addrSpace != 64
 	) return 1;
 
-	for(i = 0; i < (sizeof(memoryMap)/sizeof(MemoryRegion)); ++i){
+	for(i=0;i<memoryMapLen;++i){
 		memTotal += memoryMap[i].size;
 
 		if((memoryMap[i].mode&MM_DYNAMIC) && !memoryMap[i].addr){
@@ -49,7 +48,7 @@ uint8_t initMemory(){
 	// The cast to uint32_t is needed because int is 16-bit
 	if(!failed && memTotal == (uint32_t)addrSpace*1024) return 0;
 
-	for(i = 0; i < (sizeof(memoryMap)/sizeof(MemoryRegion)); ++i){
+	for(i=0;i<memoryMapLen;++i){
 		if((memoryMap[i].mode&MM_DYNAMIC) && memoryMap[i].addr){
 			free(memoryMap[i].addr);
 			memoryMap[i].addr = NULL;
@@ -72,7 +71,7 @@ void *unmapMemory(uint16_t guestAddr, uint8_t *mode){
 		guestAddr = guestAddr & 0x1fff;
 	}
 
-	for(i = 0; i < (sizeof(memoryMap)/sizeof(MemoryRegion)); ++i){
+	for(i=0;i<memoryMapLen;++i){
 		if((memCount+memoryMap[i].size) > guestAddr){
 			*mode = memoryMap[i].mode;
 			

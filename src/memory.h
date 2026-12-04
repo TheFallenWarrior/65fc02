@@ -21,10 +21,7 @@ enum _memory_map_modes {
 
 extern const uint8_t guest_rom[];
 
-extern MemoryRegion memoryMap[];
-extern const uint8_t addrSpace;
-
-uint8_t initMemory();
+uint8_t initMemory(MemoryRegion *map, uint8_t mapLen, uint8_t addrSpc);
 uint8_t readMemory(uint16_t guestAddr);
 uint8_t readMemoryZp(uint8_t guestAddr);
 uint16_t readMemory16(uint16_t guestAddr);

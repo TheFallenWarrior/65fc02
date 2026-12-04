@@ -7,6 +7,14 @@
 #include "6500.h"
 #include "memory.h"
 
+//Simple memory map for testing
+static MemoryRegion memoryMap[] = {
+	{0x0200, NULL, MM_READ|MM_WRITE|MM_DYNAMIC}, // 512 bytes of RAM for zeropage and stack
+	{0x0e00, NULL, MM_OPENBUS}, // Unused
+	{0x0800, (void*)guest_rom, MM_READ}, // Program ROM
+	{0x0800, (void*)guest_rom, MM_READ}, // Program ROM mirror
+};
+
 // Waits for input specified by a mask and then returns it
 uint8_t waitForInput(uint8_t mask){
 	if(!mask) mask = 0xff;
@@ -22,7 +30,7 @@ int main(){
     // Allow up to 4 KiB of malloc'd memory
     _heapadd((void*)0x7000, 0x1000);
     
-    if(initMemory()){
+    if(initMemory(memoryMap, sizeof(memoryMap)/sizeof(MemoryRegion), 8)){
         cprintf("Failed to initialize memory.\n");
         while(1);
     }
