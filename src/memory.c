@@ -24,7 +24,7 @@ uint8_t dataBusBuf;
 
 // Check if memory map is valid and malloc dynamic regions
 uint8_t initMemory(){
-	uint16_t memTotal = 0;
+	uint32_t memTotal = 0;
 	void *tmp;
 	uint8_t i, failed = 0;
 
@@ -46,7 +46,8 @@ uint8_t initMemory(){
 		}
 	}
 
-	if(!failed && memTotal == addrSpace*1024) return 0;
+	// The cast to uint32_t is needed because int is 16-bit
+	if(!failed && memTotal == (uint32_t)addrSpace*1024) return 0;
 
 	for(i = 0; i < (sizeof(memoryMap)/sizeof(MemoryRegion)); ++i){
 		if((memoryMap[i].mode&MM_DYNAMIC) && memoryMap[i].addr){
@@ -59,7 +60,7 @@ uint8_t initMemory(){
 
 // Get host memory address from guest memory address
 void *unmapMemory(uint16_t guestAddr, uint8_t *mode){
-	uint16_t memCount = 0;
+	uint32_t memCount = 0;
 	uint8_t i;
 
 	switch(addrSpace){
