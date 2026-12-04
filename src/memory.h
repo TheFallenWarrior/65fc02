@@ -14,6 +14,7 @@ enum _memory_map_modes {
     MM_READ    = 0x01,  // Reads come from backing memory
     MM_WRITE   = 0x02,  // Writes go to backing memory
     MM_PULLDN  = 0x04,  // Unmapped reads return 0 (not data bus buffer)
+    MM_WRITEBC = 0x08,  // Bus conflict when writing to ROM, data from CPU and memory are wire-ANDed
     MM_DYNAMIC = 0x10,  // Backing memory was malloc'd
     MM_OPENBUS = 0x00,  // Not readable, not writeable, not pulled down
 };

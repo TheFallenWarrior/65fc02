@@ -119,6 +119,11 @@ void writeMemory(uint16_t guestAddr, uint8_t byte){
 	addr = unmapMemory(guestAddr, &mode);
 	dataBusBuf = byte;
 
-	if((mode&MM_WRITE) && addr)
+	if(!addr) return;
+
+	if(mode&MM_WRITE){
 		*addr = byte;
+		return;
+	} else if((mode&MM_WRITEBC) && (mode&MM_READ))
+		dataBusBuf = byte & *addr;
 }
