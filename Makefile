@@ -2,6 +2,7 @@ CC = cl65
 LD = ld65
 CFLAGS = -Os -c -t nes
 LDFLAGS = -C nes/nes.cfg
+NES = nes
 
 SRC_DIR = src
 ASM_DIR = nes
@@ -34,7 +35,7 @@ $(OBJ_DIR):
 	mkdir -p $(OBJ_DIR)
 
 run: $(BIN_DIR)/$(TARGET)
-	mesen $<
+	$(NES) $<
 
 info: $(BIN_DIR)/$(TARGET)
 	fcinfo -s $<

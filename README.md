@@ -8,7 +8,7 @@ Why not?
 
 ## Building
 
-If you have `cc65` installed, just run `make`. `make run` builds and runs it with `mesen`.
+If you have `cc65` installed, just run `make`. `make run` builds and runs it with an emulator aliased `nes` (tested on MesenCE 2.2).
 
 ## Limitations
  - **Compile-time setup:** The emulated ROM is included within the NES ROM and can't be changed without rebuilding the project.
