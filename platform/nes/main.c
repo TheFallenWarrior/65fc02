@@ -7,6 +7,9 @@
 #include "6500.h"
 #include "memory.h"
 
+// Pointer to emulated program binary
+extern const uint8_t guest_rom[];
+
 //Simple memory map for testing
 static MemoryRegion memoryMap[] = {
 	{0x0200, NULL, MM_READ|MM_WRITE|MM_DYNAMIC}, // 512 bytes of RAM for zeropage and stack

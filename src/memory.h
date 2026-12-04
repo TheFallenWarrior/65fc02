@@ -19,8 +19,6 @@ enum _memory_map_modes {
     MM_OPENBUS = 0x00,  // Not readable, not writeable, not pulled down
 };
 
-extern const uint8_t guest_rom[];
-
 uint8_t initMemory(MemoryRegion *map, uint8_t mapLen, uint8_t addrSpc);
 uint8_t readMemory(uint16_t guestAddr);
 uint8_t readMemoryZp(uint8_t guestAddr);
