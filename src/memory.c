@@ -9,13 +9,13 @@
 	4:  for 6503, 6505, 6506, 6513, and 6515;
 	8:  for 6504, 6507, and 6514;
 	64: for 6501, 6502, and 6512. */
-uint8_t addrSpace;
+static uint8_t addrSpace;
 
-MemoryRegion *memoryMap;
-uint8_t memoryMapLen;
+static MemoryRegion *memoryMap;
+static uint8_t memoryMapLen;
 
 // Data bus buffer for open bus emulation
-uint8_t dataBus;
+static uint8_t dataBus;
 
 // Check if memory map is valid and malloc dynamic regions
 uint8_t initMemory(MemoryRegion *map, uint8_t mapLen, uint8_t addrSpc){
@@ -58,7 +58,7 @@ uint8_t initMemory(MemoryRegion *map, uint8_t mapLen, uint8_t addrSpc){
 }
 
 // Get host memory address from guest memory address
-void *unmapMemory(uint16_t guestAddr, uint8_t *mode){
+static void *unmapMemory(uint16_t guestAddr, uint8_t *mode){
 	uint32_t memCount = 0;
 	uint8_t i;
 
