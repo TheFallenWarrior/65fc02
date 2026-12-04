@@ -1,44 +1,53 @@
-CC = cl65
-LD = ld65
-CFLAGS = -Os -c -t nes
-LDFLAGS = -C nes/nes.cfg
-NES = nes
+CC65 = cl65
+LD65 = ld65
+CFLAGS65 = -Os -c -t nes
+LDFLAGS65 =
+NESEMU = nes
 
 SRC_DIR = src
-ASM_DIR = nes
-OBJ_DIR = obj
-BIN_DIR = bin
+BLD_DIR = build
+SOURCES = $(wildcard $(SRC_DIR)/*.c)
 
-TARGET = 65FC02.nes
+PLT_DIR_NES = platform/nes
+OBJ_DIR_NES = $(BLD_DIR)/nes/obj
+BIN_DIR_NES = $(BLD_DIR)/nes/bin
 
-SOURCES  = $(wildcard $(SRC_DIR)/*.c)
-ASSEMBLY = $(wildcard $(ASM_DIR)/*.s)
-OBJECTS  = $(patsubst $(SRC_DIR)/%.c, $(OBJ_DIR)/%.o, $(SOURCES)) $(patsubst $(ASM_DIR)/%.s, $(OBJ_DIR)/%.o, $(ASSEMBLY)) 
+TARGET_NES = $(BIN_DIR_NES)/65FC02.nes
+
+SOURCES_NES  = $(wildcard $(PLT_DIR_NES)/*.c)
+ASSEMBLY_NES = $(wildcard $(PLT_DIR_NES)/*.s)
+OBJECTS_NES  = \
+	$(patsubst $(SRC_DIR)/%.c, $(OBJ_DIR_NES)/%.o, $(SOURCES)) \
+	$(patsubst $(PLT_DIR_NES)/%.c, $(OBJ_DIR_NES)/%.o, $(SOURCES_NES)) \
+	$(patsubst $(PLT_DIR_NES)/%.s, $(OBJ_DIR_NES)/%.o, $(ASSEMBLY_NES))
 
 .PHONY:	all run info clean
 
-all: $(BIN_DIR)/$(TARGET)
+all: $(TARGET_NES)
 
-$(BIN_DIR)/$(TARGET): $(OBJECTS) | $(BIN_DIR)
-	$(LD) $(LDFLAGS) -o $@ $(OBJECTS) nes.lib
+$(TARGET_NES): $(OBJECTS_NES) | $(BIN_DIR_NES)
+	$(LD65) $(LDFLAGS65) -C $(PLT_DIR_NES)/nes.cfg -o $@ $(OBJECTS_NES) nes.lib
 
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $@ $<
+$(OBJ_DIR_NES)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR_NES)
+	$(CC65) $(CFLAGS65) -o $@ $<
 
-$(OBJ_DIR)/%.o: $(ASM_DIR)/%.s | $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $@ $<
+$(OBJ_DIR_NES)/%.o: $(PLT_DIR_NES)/%.c | $(OBJ_DIR_NES)
+	$(CC65) $(CFLAGS65) -I$(SRC_DIR)/ -o $@ $<
 
-$(BIN_DIR):
-	mkdir -p $(BIN_DIR)
+$(OBJ_DIR_NES)/%.o: $(PLT_DIR_NES)/%.s | $(OBJ_DIR_NES)
+	$(CC65) $(CFLAGS65) -o $@ $<
 
-$(OBJ_DIR):
-	mkdir -p $(OBJ_DIR)
+$(BIN_DIR_NES):
+	mkdir -p $(BIN_DIR_NES)
 
-run: $(BIN_DIR)/$(TARGET)
-	$(NES) $<
+$(OBJ_DIR_NES):
+	mkdir -p $(OBJ_DIR_NES)
 
-info: $(BIN_DIR)/$(TARGET)
+run: $(TARGET_NES)
+	$(NESEMU) $<
+
+info: $(TARGET_NES)
 	fcinfo -s $<
 
 clean:
-	rm -rf $(OBJ_DIR) $(BIN_DIR)
+	rm -rf $(BLD_DIR)
