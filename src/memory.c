@@ -20,7 +20,7 @@ MemoryRegion memoryMap[] = {
 };
 
 // Data bus buffer for open bus emulation
-uint8_t dataBusBuf;
+uint8_t dataBus;
 
 // Check if memory map is valid and malloc dynamic regions
 uint8_t initMemory(){
@@ -93,12 +93,12 @@ uint8_t readMemory(uint16_t guestAddr){
 	addr = unmapMemory(guestAddr, &mode);
 
 	if(mode&MM_READ && addr)
-		return (dataBusBuf = *addr);
+		return (dataBus = *addr);
 
 	if(mode&MM_PULLDN)
-		return (dataBusBuf = 0);
+		return (dataBus = 0);
 
-	return dataBusBuf;
+	return dataBus;
 }
 
 uint8_t readMemoryZp(uint8_t guestAddr){
@@ -118,7 +118,7 @@ void writeMemory(uint16_t guestAddr, uint8_t byte){
 	uint8_t *addr;
 
 	addr = unmapMemory(guestAddr, &mode);
-	dataBusBuf = byte;
+	dataBus = byte;
 
 	if(!addr) return;
 
@@ -126,5 +126,5 @@ void writeMemory(uint16_t guestAddr, uint8_t byte){
 		*addr = byte;
 		return;
 	} else if((mode&MM_WRITEBC) && (mode&MM_READ))
-		dataBusBuf = byte & *addr;
+		dataBus = byte & *addr;
 }
