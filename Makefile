@@ -4,7 +4,7 @@
 
 CC65 = cl65
 LD65 = ld65
-CFLAGS65 = -Os -c -t nes
+CFLAGS65 = -Os -c -t nes --create-dep $(@:.o=.d)
 LDFLAGS65 =
 NESEMU = nes
 
@@ -45,6 +45,8 @@ $(BIN_DIR_NES):
 
 $(OBJ_DIR_NES):
 	mkdir -p $(OBJ_DIR_NES)
+
+-include $(OBJECTS_NES:.o=.d)
 
 .PHONY: run
 run: $(TARGET_NES)
