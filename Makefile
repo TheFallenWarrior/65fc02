@@ -50,8 +50,9 @@ $(OBJ_DIR_NES):
 run: $(TARGET_NES)
 	$(NESEMU) $<
 
-.PHONY: info
-info: $(TARGET_NES)
+# Estimate free ROM space with https://github.com/TheFallenWarrior/fcinfo
+.PHONY: free
+free: $(TARGET_NES)
 	fcinfo -s $<
 
 .PHONY: clean
