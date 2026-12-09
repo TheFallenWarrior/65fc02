@@ -45,7 +45,7 @@ uint8_t initMemory(MemoryRegion *map, uint8_t mapLen, uint8_t addrSpc){
 		}
 	}
 
-	// The cast to uint32_t is needed because int is 16-bit
+	// The cast to uint32_t is needed because int might be 16-bit
 	if(!failed && memTotal == (uint32_t)addrSpace*1024) return 0;
 
 	for(i=0;i<memoryMapLen;++i){
