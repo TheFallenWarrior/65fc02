@@ -48,13 +48,18 @@ uint8_t initMemory(MemoryRegion *map, uint8_t mapLen, uint8_t addrSpc){
 	// The cast to uint32_t is needed because int might be 16-bit
 	if(!failed && memTotal == (uint32_t)addrSpace*1024) return 0;
 
+	deinitMemory();
+	return 1;
+}
+
+void deinitMemory(){
+	int i;
 	for(i=0;i<memoryMapLen;++i){
 		if((memoryMap[i].mode&MM_DYNAMIC) && memoryMap[i].addr){
 			free(memoryMap[i].addr);
 			memoryMap[i].addr = NULL;
 		}
 	}
-	return 1;
 }
 
 // Get host memory address from guest memory address
