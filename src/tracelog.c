@@ -1,3 +1,9 @@
+/**
+ * 65FC02
+ * by TheFallenWarrior
+ * Licensed under the MIT license
+ */
+
 #include <stdint.h>
 #include <string.h>
 

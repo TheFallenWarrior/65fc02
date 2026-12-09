@@ -1,3 +1,9 @@
+/**
+ * 65FC02
+ * by TheFallenWarrior
+ * Licensed under the MIT license
+ */
+
 #ifndef _65FC_6500_H
 #define _65FC_6500_H
 

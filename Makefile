@@ -1,3 +1,7 @@
+# 65FC02
+# by TheFallenWarrior
+# Licensed under the MIT license
+
 CC65 = cl65
 LD65 = ld65
 CFLAGS65 = -Os -c -t nes
