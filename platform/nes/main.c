@@ -36,7 +36,7 @@ int main(){
     joy_install(joy_static_stddrv);
     clrscr();
 
-    // Allow up to 4 KiB of malloc'd memory
+    // Allow up to 4 KiB of malloc'd memory on cartridge SRAM
     _heapadd((void*)0x7000, 0x1000);
     
     if(initMemory(memoryMap, sizeof(memoryMap)/sizeof(MemoryRegion), 8)){
