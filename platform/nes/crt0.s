@@ -209,7 +209,7 @@ irq:
 ; ------------------------------------------------------------------------
 ; Emulated program binary
 
-.segment "CODE"
+.segment "RODATA"
 
 _guest_rom:
         .incbin "guest_rom.bin"
