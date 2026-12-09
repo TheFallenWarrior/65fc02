@@ -14,7 +14,8 @@
 
         .import         initlib, donelib, callmain
         .import         push0, _main, zerobss, copydata
-        .import         ppubuf_flush
+        .import         ppubuf_flush, paletteinit
+        .import         clrscr_skipvsync
 
         ; Linker-generated symbols
         .import         __RAM_START__, __RAM_SIZE__
@@ -73,25 +74,31 @@
 
 start:
 
-; Set up the CPU and system IRQ.
+; Set up the CPU and PPU.
 
         sei
         cld
         ldx     #0
-        stx     VBLANK_FLAG
+        stx     ppuctrl2_buf
+        stx     PPU_CTRL2
+        stx     PPU_CTRL1
 
-        stx     ringread
-        stx     ringwrite
-        stx     ringcount
+        lda     PPU_STATUS       ; Clear the vblank flag if set
+@wait1: lda     PPU_STATUS
+        bpl     @wait1           ; Wait for VBLANK
 
+; Reset regs
+
+        stx     ppust_count
+        stx     sprdma_en
         txs
 
-        lda     #$20
-@l:     sta     ringbuff,x
-        sta     ringbuff+$0100,x
-        sta     ringbuff+$0200,x
+; Reset OAM buffer
+
+        lda #$ff
+@spr:   sta oambuff, X
         inx
-        bne     @l
+        bne @spr
 
 ; Clear the BSS data.
 
@@ -106,6 +113,19 @@ start:
         ldx     #>(__SRAM_START__ + __SRAM_SIZE__)
         sta     c_sp
         stx     c_sp+1            ; Set argument stack ptr
+
+; Wait for VBLANK again, PPU will be stable after this
+
+@wait2: lda     PPU_STATUS
+        bpl     @wait2          ; Wait for VBLANK again
+
+; Update the palette while we're still in VBLANK
+
+        jsr     paletteinit     ; Init palette while we're still in VBLANK
+
+        lda     #$a0
+        sta     PPU_CTRL1       ; Enable NMIs
+        jsr     clrscr_skipvsync
 
 ; Call the module constructors.
 
@@ -134,26 +154,48 @@ nmi:    pha
         txa
         pha
 
-        lda     #1
-        sta     VBLANK_FLAG
+; Do either a sprite DMA or flush the ppu buffer
 
-        inc     tickcount
-        bne     @s
-        inc     tickcount+1
+        ldx     #0
+        ldy     ppust_count
+        lda     sprdma_en
+        bpl     @st
+        stx     PPU_SPR_ADDR
+        lda     #2
+        sta     APU_SPR_DMA
+        sta     sprdma_en
+        bne     @s0
 
-@s:     jsr     ppubuf_flush
-
-        ; Reset the video counter.
-        lda     #$20
+@l:     lda     ppust_buff+$a0,y
         sta     PPU_VRAM_ADDR2
-        lda     #$00
+        lda     ppust_buff+$50,y
         sta     PPU_VRAM_ADDR2
+        lda     ppust_buff+$00,y
+        sta     PPU_VRAM_IO
+@st:    dey
+        bpl     @l
+@s0:
 
         ; Reset scrolling.
-        sta     PPU_VRAM_ADDR1
-        sta     PPU_VRAM_ADDR1
+        stx     PPU_VRAM_ADDR1
+        stx     PPU_VRAM_ADDR1
 
-        pla
+; Reset nametable bits
+        ldy     #$a0
+        sty     PPU_CTRL1
+
+; Apply rendering buffer
+        lda     ppuctrl2_buf
+        sta     PPU_CTRL2
+
+        stx     ppust_count
+        sty     VBLANK_FLAG     ; Y != 0
+
+        inc     tickcount
+        bne     @s3
+        inc     tickcount+1
+
+@s3:    pla
         tax
         pla
         tay

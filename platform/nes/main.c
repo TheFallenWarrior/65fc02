@@ -34,7 +34,7 @@ uint8_t waitForInput(uint8_t mask){
 
 int main(){
     joy_install(joy_static_stddrv);
-    clrscr();
+    waitvsync();
 
     // Allow up to 4 KiB of malloc'd memory on cartridge SRAM
     _heapadd((void*)0x7000, 0x1000);
