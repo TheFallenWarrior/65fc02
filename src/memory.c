@@ -110,11 +110,11 @@ uint8_t readMemoryZp(uint8_t guestAddr){
 }
 
 uint16_t readMemory16(uint16_t guestAddr){
-	return readMemory(guestAddr) | (readMemory(1+guestAddr) << 8);
+	return readMemory(guestAddr) | (uint16_t)(readMemory(1+guestAddr) << 8);
 }
 
 uint16_t readMemoryZp16(uint8_t guestAddr){
-	return readMemoryZp(guestAddr) | (readMemoryZp(1+guestAddr) << 8);
+	return readMemoryZp(guestAddr) | (uint16_t)(readMemoryZp(1+guestAddr) << 8);
 }
 
 void writeMemory(uint16_t guestAddr, uint8_t byte){
