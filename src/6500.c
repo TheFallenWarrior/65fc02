@@ -113,7 +113,7 @@ uint16_t decodeInstruction(DecodedInstruction *ins){
 
 		case AM_INDEXED_INDIRECT_X:
 		ins->param16 = indexed_indirect_addr(
-			readMemory(1+mcs6500.pc)  | (readMemory(2+mcs6500.pc)<<8),
+			readMemory16(1+mcs6500.pc),
 			mcs6500.x
 		);
 		ins->param8 = readMemory(ins->param16);
@@ -121,7 +121,7 @@ uint16_t decodeInstruction(DecodedInstruction *ins){
 
 		case AM_INDIRECT_INDEXED_Y:
 		ins->param16 = indirect_indexed_addr(
-			readMemory(1+mcs6500.pc)  | (readMemory(2+mcs6500.pc)<<8),
+			readMemory16(1+mcs6500.pc),
 			mcs6500.y
 		);
 		ins->param8 = readMemory(ins->param16);
