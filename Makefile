@@ -5,7 +5,7 @@
 CC65 = cl65
 LD65 = ld65
 CFLAGS65 = -Os -c -t nes --create-dep $(@:.o=.d)
-LDFLAGS65 =
+LDFLAGS65 = -m $(@:.nes=.map)
 NESEMU = nes
 
 SRC_DIR = src
