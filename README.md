@@ -12,7 +12,6 @@ If you have `cc65` installed, just run `make`. `make run` builds and runs it wit
 
 ## Limitations
  - **Compile-time setup:** The emulated ROM is included within the NES ROM and can't be changed without rebuilding the project.
- - **No MMIO:** 65FC02 essentially emulates the CPU only; its simplified memory model does not support hardware registers with read/write callbacks.
  - **No per-cycle emulation:** Emulation is done only at the instruction level due to hardware limitations and the emulator's reduced scope.
  - **Sloooow:** It simply isn't possible to emulate a 6502 on a 6502 at anywhere near real-time; if outputting the trace log, it only runs ~20 instructions per second.
 
