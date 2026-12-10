@@ -139,8 +139,8 @@ uint16_t readMemory16(uint16_t guestAddr){
 }
 
 uint16_t readMemoryZp16(uint8_t guestAddr){
-	uint8_t tmp = readMemory(guestAddr);
-	return tmp | ((uint16_t)readMemory(1+guestAddr) << 8);
+	uint8_t tmp = readMemoryZp(guestAddr);
+	return tmp | ((uint16_t)readMemoryZp(1+guestAddr) << 8);
 }
 
 void writeMemory(uint16_t guestAddr, uint8_t byte){
