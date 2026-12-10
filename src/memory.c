@@ -29,15 +29,15 @@ uint8_t initMemory(MemoryRegion *map, uint8_t mapLen, uint8_t addrSpc){
 	void *tmp;
 	uint8_t i, failed = 0;
 
+	if(
+		addrSpc != 4  &&
+		addrSpc != 8  &&
+		addrSpc != 64
+	) return 1;
+
 	memoryMap = map;
 	memoryMapLen = mapLen;
 	addrSpace = addrSpc;
-
-	if(
-		addrSpace != 4  &&
-		addrSpace != 8  &&
-		addrSpace != 64
-	) return 1;
 
 	for(i=0;i<memoryMapLen;++i){
 		memTotal += memoryMap[i].size;
