@@ -20,7 +20,7 @@ static uint8_t addrSpace;
 static MemoryRegion *memoryMap;
 static uint8_t memoryMapLen;
 
-// Data bus buffer for open bus emulation
+// Data bus latch for open bus emulation
 static uint8_t dataBus;
 
 // Check if memory map is valid and malloc dynamic regions
@@ -69,7 +69,7 @@ void deinitMemory(){
 }
 
 // Get host memory address from guest memory address
-static void *unmapMemory(uint16_t guestAddr, uint8_t *mode){
+static void *unmapMemory(uint16_t guestAddr, MemoryRegion **region){
 	uint32_t memCount = 0;
 	uint8_t i;
 
@@ -84,7 +84,7 @@ static void *unmapMemory(uint16_t guestAddr, uint8_t *mode){
 
 	for(i=0;i<memoryMapLen;++i){
 		if((memCount+memoryMap[i].size) > guestAddr){
-			*mode = memoryMap[i].mode;
+			*region = &memoryMap[i];
 			
 			if(!memoryMap[i].addr) return NULL;
 			else return ((uint8_t*)memoryMap[i].addr + (guestAddr-memCount));
@@ -92,23 +92,41 @@ static void *unmapMemory(uint16_t guestAddr, uint8_t *mode){
 		memCount += memoryMap[i].size;
 	}
 
-	*mode = MM_OPENBUS;
+	*region = NULL;
 	return NULL;
 }
 
-uint8_t readMemory(uint16_t guestAddr){
-	uint8_t mode;
-	uint8_t *addr;
+static uint8_t _read(uint8_t* addr, uint8_t mode, int16_t rhook){
+	if((mode&MM_READ) && addr){
+		dataBus = *addr;
 
-	addr = unmapMemory(guestAddr, &mode);
+		if(rhook >= 0 && mode&MM_READBC)
+			dataBus &= (uint8_t)rhook;
 
-	if(mode&MM_READ && addr)
-		return (dataBus = *addr);
+		return dataBus;
+	}
+
+	if(rhook >= 0)
+		return (dataBus = rhook);
 
 	if(mode&MM_PULLDN)
 		return (dataBus = 0);
 
 	return dataBus;
+}
+
+uint8_t readMemory(uint16_t guestAddr){
+	MemoryRegion *region;
+	uint8_t *addr;
+	int16_t mmio_read;
+
+	addr = unmapMemory(guestAddr, &region);
+
+	if(!region)
+		return dataBus;
+
+	mmio_read = (region->rhook ? region->rhook(guestAddr) : -1);
+	return _read(addr, region->mode, mmio_read);
 }
 
 uint8_t readMemoryZp(uint8_t guestAddr){
@@ -124,17 +142,25 @@ uint16_t readMemoryZp16(uint8_t guestAddr){
 }
 
 void writeMemory(uint16_t guestAddr, uint8_t byte){
-	uint8_t mode;
+	MemoryRegion *region;
 	uint8_t *addr;
+	int16_t mmio_read;
 
-	addr = unmapMemory(guestAddr, &mode);
+	addr = unmapMemory(guestAddr, &region);
 	dataBus = byte;
 
-	if(!addr) return;
+	if(!region) return;
 
-	if(mode&MM_WRITE){
-		*addr = byte;
-		return;
-	} else if((mode&MM_WRITEBC) && (mode&MM_READ))
-		dataBus = byte & *addr;
+	if(addr){
+		if(region->mode&MM_WRITEBC){
+			mmio_read = (region->rhook ? region->rhook(guestAddr) : -1);
+			dataBus &= _read(addr, region->mode, mmio_read);
+		}
+
+		if(region->mode&MM_WRITE)
+			*addr = dataBus;
+	}
+
+	if(region->whook)
+		region->whook(guestAddr, dataBus);
 }

@@ -14,14 +14,17 @@ typedef struct{
 	uint16_t size;  // Length of memory region in bytes
 	void    *addr;  // Pointer to region in host's memory
 	uint8_t  mode;  // Region attribute flags
+    uint8_t (*rhook)(uint16_t addr);             // Read callback for MMIO
+    void (*whook)(uint16_t addr, uint8_t byte);  // Write callback
 } MemoryRegion;
 
 enum _memory_map_modes {
     MM_READ    = 0x01,  // Reads come from backing memory
     MM_WRITE   = 0x02,  // Writes go to backing memory
     MM_PULLDN  = 0x04,  // Unmapped reads return 0 (pulled down when not driven)
-    MM_WRITEBC = 0x08,  // Bus conflict when writing to ROM, data from CPU and memory are wire-ANDed
-    MM_DYNAMIC = 0x10,  // Backing memory was malloc'd
+    MM_READBC  = 0x08,  // Read bus conflict between ROM and MMIO
+    MM_WRITEBC = 0x10,  // Write bus conflict between CPU and ROM/MMIO
+    MM_DYNAMIC = 0x20,  // Backing memory was malloc'd
     MM_OPENBUS = 0x00,  // Floating bus lines: not readable, not writeable, not pulled down
 };
 
