@@ -153,15 +153,13 @@ void writeMemory(uint16_t guestAddr, uint8_t byte){
 
 	if(!region) return;
 
-	if(addr){
-		if(region->mode&MM_WRITEBC){
-			mmio_read = (region->rhook ? region->rhook(guestAddr) : -1);
-			dataBus = byte & _read(addr, region->mode, mmio_read);
-		}
-
-		if(region->mode&MM_WRITE)
-			*addr = dataBus;
+	if(region->mode&MM_WRITEBC){
+		mmio_read = (region->rhook ? region->rhook(guestAddr) : -1);
+		dataBus = byte & _read(addr, region->mode, mmio_read);
 	}
+
+	if(region->mode&MM_WRITE && addr)
+		*addr = dataBus;
 
 	if(region->whook)
 		region->whook(guestAddr, dataBus);
